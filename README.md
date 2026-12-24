@@ -1,0 +1,15 @@
+# LocalChat
+
+ChatGPT-style iPhone app. Runs Hugging Face models (MLX 4-bit builds) on-device with
+[mlx-swift-lm](https://github.com/ml-explore/mlx-swift-lm). Weights download once on first use, then it works offline.
+
+## Build
+
+1. Install Xcode from the App Store (needs Xcode 16+), then `sudo xcode-select -s /Applications/Xcode.app`.
+2. `brew install xcodegen && cd /Users/avidesir/projects/LocalChat && xcodegen`
+3. `open LocalChat.xcodeproj`, select the LocalChat target, Signing & Capabilities: choose your Team.
+4. Run on a **physical iPhone** (iPhone 12 Pro or newer, 6 GB RAM or more for the 3B model). The simulator has no usable MLX GPU path.
+
+## Notes
+- Models are listed in `ChatViewModel.swift` (`ModelChoice.all`). Any `mlx-community` text model works.
+- The `increased-memory-limit` entitlement is required for 1.5B+ models.
