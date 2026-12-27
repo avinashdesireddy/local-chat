@@ -5,9 +5,9 @@ ChatGPT-style iPhone app. Runs Hugging Face models (MLX 4-bit builds) on-device 
 
 ## Build
 
-1. Install Xcode from the App Store (needs Xcode 16+), then `sudo xcode-select -s /Applications/Xcode.app`.
-2. `brew install xcodegen && cd /Users/avidesir/projects/LocalChat && xcodegen`
-3. `open LocalChat.xcodeproj`, select the LocalChat target, Signing & Capabilities: choose your Team.
+1. Install Xcode 26 or later from the App Store (the current `mlx-swift-lm` dependency requires Swift 6.2), then `sudo xcode-select -s /Applications/Xcode.app`.
+2. `brew install xcodegen && git clone https://github.com/avinashdesireddy/local-chat.git && cd local-chat && xcodegen`
+3. `open LocalChat.xcodeproj`, select the LocalChat target, Signing & Capabilities: choose your Team and set a unique Bundle Identifier.
 4. Run on a **physical iPhone** (iPhone 12 Pro or newer, 6 GB RAM or more for the 3B model). The simulator has no usable MLX GPU path.
 
 ## Notes
