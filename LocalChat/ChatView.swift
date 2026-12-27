@@ -32,6 +32,9 @@ struct ChatView: View {
                     }
                 } else {
                     messageList
+                    if let e = vm.error {
+                        Text(e).font(.footnote).foregroundStyle(.red).padding(.horizontal)
+                    }
                     inputBar
                 }
             }

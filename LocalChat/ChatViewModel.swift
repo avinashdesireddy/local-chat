@@ -1,5 +1,6 @@
 import Foundation
 import HuggingFace
+import MLX
 import MLXHuggingFace
 import MLXLLM
 import MLXLMCommon
@@ -37,27 +38,34 @@ final class ChatViewModel {
     var isReady = false
     var error: String?
 
+    private var container: ModelContainer?
     private var session: ChatSession?
     private var generationTask: Task<Void, Never>?
+    private var isResetting = false
 
     func loadModel() async {
+        guard !isLoading, !isResetting else { return }
         isLoading = true
         isReady = false
         error = nil
         downloadProgress = 0
-        messages = []
         defer { isLoading = false }
+
+        // Release the previous model before loading another one.
+        await cancelGeneration()
+        session = nil
+        container = nil
+        messages = []
+        Memory.clearCache()
+
         do {
-            let container = try await #huggingFaceLoadModelContainer(
+            let loaded = try await #huggingFaceLoadModelContainer(
                 configuration: ModelConfiguration(id: selected.repo)
             ) { [weak self] progress in
                 Task { @MainActor in self?.downloadProgress = progress.fractionCompleted }
             }
-            session = ChatSession(
-                container,
-                instructions: "You are a helpful assistant. Answer concisely.",
-                generateParameters: GenerateParameters(maxTokens: 1024, temperature: 0.6)
-            )
+            container = loaded
+            session = makeSession(loaded)
             isReady = true
         } catch {
             self.error = error.localizedDescription
@@ -65,18 +73,24 @@ final class ChatViewModel {
     }
 
     func send(_ text: String) {
-        guard let session, !isGenerating else { return }
+        guard let session, isReady, !isGenerating, !isResetting else { return }
+        error = nil
         messages.append(Message(role: .user, text: text))
-        messages.append(Message(role: .assistant, text: ""))
-        let index = messages.count - 1
+        let reply = Message(role: .assistant, text: "")
+        messages.append(reply)
         isGenerating = true
         generationTask = Task {
             do {
                 for try await chunk in session.streamResponse(to: text) {
-                    messages[index].text += chunk
+                    if Task.isCancelled { break }
+                    if let index = messages.firstIndex(where: { $0.id == reply.id }) {
+                        messages[index].text += chunk
+                    }
                 }
             } catch {
-                if !(error is CancellationError) { self.error = error.localizedDescription }
+                if !(error is CancellationError) && !Task.isCancelled {
+                    self.error = error.localizedDescription
+                }
             }
             isGenerating = false
         }
@@ -85,8 +99,27 @@ final class ChatViewModel {
     func stop() { generationTask?.cancel() }
 
     func newChat() async {
-        stop()
-        await session?.clear()
+        guard !isLoading, !isResetting else { return }
+        isResetting = true
+        defer { isResetting = false }
+        await cancelGeneration()
+        session = container.map { makeSession($0) }
         messages = []
+        error = nil
+    }
+
+    private func cancelGeneration() async {
+        let task = generationTask
+        task?.cancel()
+        await task?.value
+        generationTask = nil
+    }
+
+    private func makeSession(_ container: ModelContainer) -> ChatSession {
+        ChatSession(
+            container,
+            instructions: "You are a helpful assistant. Answer concisely.",
+            generateParameters: GenerateParameters(maxTokens: 1024, temperature: 0.6)
+        )
     }
 }
