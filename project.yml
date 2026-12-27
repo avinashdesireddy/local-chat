@@ -33,9 +33,19 @@ targets:
       path: LocalChat/LocalChat.entitlements
       properties:
         com.apple.developer.kernel.increased-memory-limit: true
+    info:
+      path: LocalChat/Info.plist
+      properties:
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.example.LocalChat
+        PRODUCT_BUNDLE_IDENTIFIER: com.avinashdesireddy.LocalChat
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         SWIFT_VERSION: "6.0"

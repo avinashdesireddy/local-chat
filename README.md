@@ -10,6 +10,10 @@ ChatGPT-style iPhone app. Runs Hugging Face models (MLX 4-bit builds) on-device 
 3. `open LocalChat.xcodeproj`, select the LocalChat target, Signing & Capabilities: choose your Team and set a unique Bundle Identifier.
 4. Run on a **physical iPhone** (iPhone 12 Pro or newer, 6 GB RAM or more for the 3B model). The simulator has no usable MLX GPU path.
 
+## Automatic iPhone updates
+
+See [Automatic TestFlight updates](docs/TESTFLIGHT.md) to upload every change merged into `main` to your iPhone through TestFlight.
+
 ## Notes
 - Models are listed in `ChatViewModel.swift` (`ModelChoice.all`). Any `mlx-community` text model works.
 - The `increased-memory-limit` entitlement is required for 1.5B+ models.
